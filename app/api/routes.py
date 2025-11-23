@@ -35,9 +35,21 @@ async def create_offers(
 
 @router.get("/highest-discount", response_model=HighestDiscountResponse)
 async def get_highest_discount(
-    amountToPay: float = Query(..., gt=0),
-    bankName: str = Query(..., min_length=1),
-    paymentInstrument: str = Query(None),
+    amountToPay: float = Query(
+        ..., gt=0, description="Amount to be paid in rupees", example=10000
+    ),
+    bankName: str = Query(
+        ...,
+        min_length=1,
+        description="Bank name in uppercase (e.g., AXIS, HDFC, SBI, ICICI)",
+        example="AXIS",
+    ),
+    paymentInstrument: str = Query(
+        None,
+        description="Payment instrument type (optional)",
+        example="CREDIT",
+        enum=["CREDIT", "DEBIT", "EMI_OPTIONS"],
+    ),
     db: AsyncSession = Depends(get_db),
 ):
     """Calculate highest discount"""
